@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCw, Shuffle, Sparkles } from 'lucide-react';
-import { ALL_FILES, ALL_FLASHCARDS, FILE_BY_ID } from '../data';
+import { ALL_FLASHCARDS, LECTURE_ONLY_FILES, SOURCE_BY_ID as FILE_BY_ID } from '../data';
+import { CORE_SOURCES } from '../data/examCore';
+
+const CORE_IDS = new Set(CORE_SOURCES.map((s) => s.id));
+const inScope = (filter: string, fileId: string) =>
+  filter === 'ALL' || (filter === 'CORE' ? CORE_IDS.has(fileId) : fileId === filter);
 
 interface FlashcardsViewProps {
   initialFileFilter: string;
@@ -13,7 +18,7 @@ export function FlashcardsView({
   flashcardStatus,
   onMarkCard,
 }: FlashcardsViewProps) {
-  const [fileFilter, setFileFilter] = useState<string>(initialFileFilter || 'ALL');
+  const [fileFilter, setFileFilter] = useState<string>(initialFileFilter || 'CORE');
   const [statusFilter, setStatusFilter] = useState<'all' | 'review' | 'mastered'>('all');
   const [shuffleSeed, setShuffleSeed] = useState<number>(0);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
@@ -21,7 +26,7 @@ export function FlashcardsView({
 
   const deck = useMemo(() => {
     let cards = ALL_FLASHCARDS.filter((c) => {
-      if (fileFilter !== 'ALL' && c.fileId !== fileFilter) return false;
+      if (!inScope(fileFilter, c.fileId)) return false;
       const st = flashcardStatus[c.id];
       if (statusFilter === 'mastered') return st === 'mastered';
       if (statusFilter === 'review') return st !== 'mastered';
@@ -70,18 +75,18 @@ export function FlashcardsView({
   };
 
   const masteredInScope = ALL_FLASHCARDS.filter(
-    (c) => (fileFilter === 'ALL' || c.fileId === fileFilter) && flashcardStatus[c.id] === 'mastered'
+    (c) => inScope(fileFilter, c.fileId) && flashcardStatus[c.id] === 'mastered'
   ).length;
-  const totalInScope = ALL_FLASHCARDS.filter((c) => fileFilter === 'ALL' || c.fileId === fileFilter).length;
+  const totalInScope = ALL_FLASHCARDS.filter((c) => inScope(fileFilter, c.fileId)).length;
 
   return (
     <div>
       <header className="page-header">
         <div>
-          <span className="eyebrow-code amber">ACTIVE RECALL INDEX CARDS · 78 CARDS</span>
+          <span className="eyebrow-code amber">ACTIVE RECALL · {ALL_FLASHCARDS.length} CARDS · TIER 1 FIRST</span>
           <h1 className="page-title">Flashcard Study Deck</h1>
           <p className="page-subtitle">
-            Filter by any individual Drive PDF or flip across the whole course. Click the card (or press{' '}
+            Starts with the Tier 1 core deck. Click the card (or press{' '}
             <code>Space</code>) to flip, and use <code>←</code> / <code>→</code> to browse.
           </p>
         </div>
@@ -98,12 +103,24 @@ export function FlashcardsView({
             className="sidebar-search"
             style={{ width: 'auto', marginBottom: 0, fontWeight: 600 }}
           >
-            <option value="ALL">All 13 Files (78 Cards)</option>
-            {ALL_FILES.map((file) => (
-              <option key={file.id} value={file.id}>
-                {file.code} — {file.shortTitle}
-              </option>
-            ))}
+            <optgroup label="Tier 1 — Core">
+              <option value="CORE">All Tier 1 Core Cards</option>
+              {CORE_SOURCES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.code} — {s.shortTitle}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Everything">
+              <option value="ALL">All Cards ({ALL_FLASHCARDS.length})</option>
+            </optgroup>
+            <optgroup label="Tier 2 — Lecture Slides">
+              {LECTURE_ONLY_FILES.map((file) => (
+                <option key={file.id} value={file.id}>
+                  {file.code} — {file.shortTitle}
+                </option>
+              ))}
+            </optgroup>
           </select>
 
           <button

@@ -9,7 +9,7 @@ import {
   Trophy,
   XCircle,
 } from 'lucide-react';
-import { ALL_FILES, ALL_QUIZ_QUESTIONS, FILE_BY_ID } from '../data';
+import { ALL_QUIZ_QUESTIONS, CORE_QUIZ_QUESTIONS, CORE_QUIZ_SOURCES, LECTURE_ONLY_FILES, SOURCE_BY_ID as FILE_BY_ID } from '../data';
 import type { QuizQuestion } from '../types/study';
 import { VisualDiagram } from './VisualDiagram';
 
@@ -28,7 +28,7 @@ export function QuizView({
   onRecordAnswer,
   onOpenFileNotes,
 }: QuizViewProps) {
-  const [selectedScope, setSelectedScope] = useState<string>(initialTarget || 'ALL_15');
+  const [selectedScope, setSelectedScope] = useState<string>(initialTarget || 'CORE_ALL');
   const [sessionSeed, setSessionSeed] = useState<number>(1);
   const [missedSnapshot, setMissedSnapshot] = useState<string[]>(() => missedQuestionIds);
   const [qIndex, setQIndex] = useState<number>(0);
@@ -39,7 +39,9 @@ export function QuizView({
   const activeQuestions: QuizQuestion[] = useMemo(() => {
     let pool: QuizQuestion[] = [];
 
-    if (selectedScope === 'ALL_15') {
+    if (selectedScope === 'CORE_ALL') {
+      pool = [...CORE_QUIZ_QUESTIONS];
+    } else if (selectedScope === 'ALL_15') {
       const shuffled = [...ALL_QUIZ_QUESTIONS];
       for (let i = shuffled.length - 1; i > 0; i--) {
         const j = (i * 29 + sessionSeed * 13) % (i + 1);
@@ -99,11 +101,11 @@ export function QuizView({
     <div>
       <header className="page-header">
         <div>
-          <span className="eyebrow-code teal">INTERACTIVE TESTS · INDIVIDUAL FILES OR ALL-FILES MIX</span>
-          <h1 className="page-title">Interactive Quiz Lab</h1>
+          <span className="eyebrow-code teal">QUIZ LAB · TIER 1 CORE FIRST</span>
+          <h1 className="page-title">Quiz Lab</h1>
           <p className="page-subtitle">
-            Test yourself on any single PDF from your <code>Scithink final</code> folder (all 13 files have dedicated
-            question banks) or run a randomized cross-course drill with instant slide-verified feedback.
+            Default set: all {CORE_QUIZ_QUESTIONS.length} Tier 1 questions (validity, methods, Parking Debate, official
+            Stats Quiz). Lecture banks are below as backup.
           </p>
         </div>
 
@@ -116,7 +118,15 @@ export function QuizView({
             value={selectedScope}
             onChange={(e) => startScope(e.target.value)}
           >
-            <optgroup label="Cross-Folder Mixes">
+            <optgroup label="Tier 1 — Core Exam Sources">
+              <option value="CORE_ALL">All Tier 1 Core Questions ({CORE_QUIZ_QUESTIONS.length})</option>
+              {CORE_QUIZ_SOURCES.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.code} — {s.shortTitle}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Mixes (Tier 1 + Lectures)">
               <option value="ALL_15">All-Files Quick Mix (15 Random Qs)</option>
               <option value="ALL_FULL">Full Folder Marathon (All {ALL_QUIZ_QUESTIONS.length} Qs)</option>
               <option value="UNIT_FOUNDATIONS">Act I Only: Logic, Reasoning &amp; Fallacies</option>
@@ -124,8 +134,8 @@ export function QuizView({
               <option value="UNIT_QUANTITATIVE">Act III + Week 13: Stats, Graphs &amp; Brain Health</option>
               <option value="MISSED">Missed Questions Retry ({missedQuestionIds.length})</option>
             </optgroup>
-            <optgroup label="Individual Drive Files (1–13)">
-              {ALL_FILES.map((file) => (
+            <optgroup label="Tier 2 — Lecture Slides (Backup)">
+              {LECTURE_ONLY_FILES.map((file) => (
                 <option key={file.id} value={file.id}>
                   {file.code} — {file.shortTitle}
                 </option>
@@ -139,22 +149,29 @@ export function QuizView({
       <div className="filter-bar" style={{ marginBottom: '22px' }}>
         <button
           type="button"
+          className={`chip ${selectedScope === 'CORE_ALL' ? 'active' : ''}`}
+          onClick={() => startScope('CORE_ALL')}
+        >
+          ★ All Tier 1
+        </button>
+        {CORE_QUIZ_SOURCES.map((s) => (
+          <button
+            key={s.id}
+            id={`quiz-chip-${s.id}`}
+            type="button"
+            className={`chip ${selectedScope === s.id ? 'active' : ''}`}
+            onClick={() => startScope(s.id)}
+          >
+            {s.code}
+          </button>
+        ))}
+        <button
+          type="button"
           className={`chip ${selectedScope === 'ALL_15' ? 'active' : ''}`}
           onClick={() => startScope('ALL_15')}
         >
-          15-Q Mix
+          15-Q Mix (all)
         </button>
-        {ALL_FILES.map((file) => (
-          <button
-            key={file.id}
-            id={`quiz-chip-${file.id}`}
-            type="button"
-            className={`chip ${selectedScope === file.id ? 'active' : ''}`}
-            onClick={() => startScope(file.id)}
-          >
-            {file.code}
-          </button>
-        ))}
         {missedQuestionIds.length > 0 ? (
           <button
             type="button"
@@ -172,10 +189,10 @@ export function QuizView({
           <CheckCircle2 size={30} color="var(--teal)" style={{ marginBottom: '8px' }} />
           <h3 style={{ marginBottom: '6px' }}>Zero missed questions in your queue!</h3>
           <p style={{ color: 'var(--ink-secondary)', marginBottom: '16px' }}>
-            Pick any individual lecture file above or run a 15-question mix to test yourself.
+            Pick a Tier 1 set above or run the full core set.
           </p>
-          <button type="button" className="btn btn-primary" onClick={() => startScope('ALL_15')}>
-            Start 15-Question Mix
+          <button type="button" className="btn btn-primary" onClick={() => startScope('CORE_ALL')}>
+            Start Tier 1 Core Set
           </button>
         </div>
       ) : isFinished ? (
@@ -194,7 +211,7 @@ export function QuizView({
 
           <p style={{ color: 'var(--ink-secondary)', marginBottom: '20px' }}>
             {correctCount === activeQuestions.length
-              ? 'Clean sweep! Every answer matched your Fall 2026 lecture slides and Professor Youssef’s key.'
+              ? 'Clean sweep! Every answer matched the course sources and Professor Youssef’s key.'
               : 'Any missed items have been saved to your "Retry Missed" tab so you can drill them until they click.'}
           </p>
 
@@ -206,7 +223,7 @@ export function QuizView({
             {FILE_BY_ID[selectedScope] ? (
               <button type="button" className="btn" onClick={() => onOpenFileNotes(selectedScope)}>
                 <BookOpen size={16} />
-                Review {FILE_BY_ID[selectedScope].code} Notes
+                Review {FILE_BY_ID[selectedScope].code}
               </button>
             ) : null}
             <button type="button" className="btn btn-amber" onClick={() => startScope('ALL_15')}>
@@ -239,7 +256,7 @@ export function QuizView({
                   className="chip"
                   style={{ fontSize: '0.74rem', padding: '3px 9px' }}
                   onClick={() => onOpenFileNotes(sourceFile.id)}
-                  title="Open source lecture summary"
+                  title="Open source notes"
                 >
                   {sourceFile.code}: {sourceFile.shortTitle}
                 </button>

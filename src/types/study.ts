@@ -106,4 +106,8 @@ export interface StudyProgress {
       completedAt: string;
     }
   >;
+  /** Ids of "How Not to Lose Points" rules the student has ticked as memorized. */
+  coreChecklist: string[];
+  /** Tier 1 sections marked as reviewed (validity, methods, cases, stats). */
+  coreReviewed: string[];
 }

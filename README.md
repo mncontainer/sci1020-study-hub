@@ -1,38 +1,46 @@
-# SCI 1020 — Scientific Thinking Final Study Hub (Fall 2026 · AUC)
+# SCI 1020 — Scientific Thinking Final Exam Notebook (Fall 2026 · AUC)
 
-An interactive field-notebook study web app built for **SCI 1020 (Scientific Thinking)** at **The American University in Cairo (AUC)**, grounded directly in all **13 Fall 2026 course files** and **Professor Youssef Abdel Aziz's December 15 Final Exam Review**.
+Live site: https://mncontainer.github.io/sci1020-study-hub/
 
-## What's Inside
+An exam-first study hub built around Prof. Youssef Abdel Aziz's 15 Dec email listing the four final-exam areas:
 
-1. **Course Map ("The Big Picture")**
-   - Concise overview of how all 13 files connect across Foundations & Logic, Research Methods/Validity/Bioethics, Quantitative Reasoning & Visual Data, and the Week 13 Brain Health Capstone.
-   - **Official 4-Pillar Final Exam Blueprint** (Research Validity & Methods, In-Class Case Studies, Central Tendency & p-Values, Document Study).
-   - **Master In-Class Case Studies Cheat-Sheet** (Clever Hans, Helene Hadsell, Bill & Monica, 10-Child ADHD Food Coloring, Tuskegee, Nuremberg Code, Monster Study, Omar's Sleep Case, Nielsen fMRI, Alladi vs. Zahodne Bilingualism, Morris vs. Barnes MIND Diet RCT, Owen Brain Training).
-2. **File Summaries (All 13 Drive Files)**
-   - Dedicated notebook summary for every PDF: TL;DR, Must-Know Takeaways, Key Concepts & Definitions, Side-by-Side Comparison Tables, SVG Visual Diagrams, In-Class Case Studies, and Common Exam Traps.
-3. **Interactive Quiz Lab (79 Per-File Questions)**
-   - Test any individual lecture file (`1–13`), including the **Verified Canvas Statistics Quiz Key** (with Professor Youssef's feedback alerts where Canvas auto-graded Option A by mistake), or run randomized cross-folder drills and retry missed items.
-4. **Flashcard Deck (78 Cards)**
-   - 3D tactile flip cards filterable by individual lecture file or mastery status (`Space` to flip, `←`/`→` to navigate).
-5. **Final Exam Simulator (3 Full-Length Sample Finals · 65 Exam Questions)**
-   - **Sample Final A (20 Qs · 40m):** Weighted directly to the Dec 15 4-Pillar Blueprint.
-   - **Sample Final B (20 Qs · 40m):** Deep workout on Stats, Visual Graphs, Population Pyramids, Data Cleaning & Document Studies.
-   - **Sample Final C (25 Qs · 50m):** Cumulative SCI 1020 Master Dress Rehearsal.
-   - Includes optional countdown timer, flag-for-review question palette, and end-of-exam diagnostic breakdown.
+1. Research validity & research methods
+2. Case studies seen in class
+3. Central tendency statistics
+4. Document study (e.g., major assignments)
 
-All study progress is saved privately in each student's own browser via `localStorage`—zero login required.
+## Source priority
 
-## Run Locally
+**Tier 1: core exam sources (shown first, everywhere)**
+
+| # | Drive file | Where it lives in the app |
+|---|---|---|
+| 1 | `Final Exam Topics Email - Youssef Abdel Aziz.jpg` | **Exam Plan**: the 4 areas + study order |
+| 2 | `Statistics Quiz Questions and Answers` | **Stats**: corrected key (Q1 C · Q2 A · Q3 B Median · Q4 B · Q5 histogram with touching bars). Canvas auto-graded Q1/Q3/Q4 wrong, so the professor's feedback is used |
+| 3 | `Validity Assignment Instructions & Professor Feedback` | **Validity Lab**: 4 exercises + the **"How Not to Lose Points"** deductions checklist |
+| 4 | `Case Study - The Great Parking Debate.pdf` | **Parking Case**: Observation → Experiment → Survey chain with all data |
+| 5 | `Research Methods - Dr. Fady Michel.pdf` | **Methods**: 5 methods, causation boundary, nicotine setups, correlation degrees |
+
+**Tier 2: lecture slides (backup).** Kept in **Lecture Backup**, plus the older lecture quiz banks, flashcards and long sample finals under **Practice**.
+
+## Sections
+
+- **Exam Plan**: the email, must-know bullets per area, deductions checklist, study order, readiness meter.
+- **Validity Lab**: 4-type framework, all 4 exercises (submitted answer → deduction → full-marks answer), self-test mode, deduction summary.
+- **Methods**: lean method cards (2–3 pros/cons each), nicotine setups ranked, interactive correlation explorer.
+- **Parking Case**: interactive 3-stage chain, result bars, the case's own questions, other in-class cases.
+- **Stats**: corrected key, the official 5-question quiz, histogram rules, mean-vs-median outlier demo.
+- **Practice**: Quiz Lab (defaults to the Tier 1 set), Flashcards (Tier 1 deck first), Sample Finals (the 20-question **Core Final** first).
+
+Progress is saved in the browser via `localStorage`; no login needed.
+
+## Run locally
 
 ```bash
 npm install
 npm run dev
 ```
 
-## Build for Production / GitHub Pages
+## Deploy
 
-```bash
-npm run build
-```
-
-Includes `.github/workflows/deploy.yml` for automatic deployment to **GitHub Pages** (in GitHub repo **Settings → Pages**, set **Source** to **GitHub Actions**).
+Pushing to `main` runs `.github/workflows/deploy.yml`, which builds with Vite and publishes `dist/` to GitHub Pages.

@@ -12,11 +12,12 @@ import {
   RotateCcw,
   XCircle,
 } from 'lucide-react';
-import { FILE_BY_ID, SAMPLE_EXAMS } from '../data';
+import { SOURCE_BY_ID as FILE_BY_ID, SAMPLE_EXAMS } from '../data';
 import type { SampleExam, StudyProgress } from '../types/study';
 import { VisualDiagram } from './VisualDiagram';
 
 interface ExamSimulatorViewProps {
+  initialExamId?: string | null;
   completedExams: StudyProgress['completedExams'];
   onFinishExam: (examId: string, score: number, total: number, missedIds: string[]) => void;
   onOpenFileNotes: (fileId: string) => void;
@@ -33,13 +34,15 @@ const PILLAR_LABELS: Record<string, string> = {
 };
 
 export function ExamSimulatorView({
+  initialExamId,
   completedExams,
   onFinishExam,
   onOpenFileNotes,
 }: ExamSimulatorViewProps) {
-  const [activeExam, setActiveExam] = useState<SampleExam | null>(null);
-  const [useTimer, setUseTimer] = useState<boolean>(true);
-  const [secondsLeft, setSecondsLeft] = useState<number>(0);
+  const initialExam = initialExamId ? SAMPLE_EXAMS.find((e) => e.id === initialExamId) ?? null : null;
+  const [activeExam, setActiveExam] = useState<SampleExam | null>(initialExam);
+  const [useTimer, setUseTimer] = useState<boolean>(!initialExam);
+  const [secondsLeft, setSecondsLeft] = useState<number>(initialExam ? initialExam.recommendedMinutes * 60 : 0);
   const [currentQ, setCurrentQ] = useState<number>(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [flagged, setFlagged] = useState<string[]>([]);
@@ -106,9 +109,8 @@ export function ExamSimulatorView({
             <span className="eyebrow-code vermilion">SAMPLE FINAL EXAMS · AUC SCI 1020 SIMULATOR</span>
             <h1 className="page-title">Final Exam Simulator</h1>
             <p className="page-subtitle">
-              Three full-length mock finals built specifically for what to expect on your Fall 2026 SCI 1020 exam—with
-              realistic Document Study passages, data tables, graph critiques, case studies, and an end-of-exam topic
-              diagnostic telling you which PDF to revisit.
+              Start with the Core Final (Tier 1 sources only), then use the {SAMPLE_EXAMS.length - 1} longer mock finals
+              for extra practice. Each ends with a topic diagnostic telling you what to revisit.
             </p>
           </div>
         </header>
@@ -247,7 +249,7 @@ export function ExamSimulatorView({
             <div className="note-panel">
               <h2 className="section-heading" style={{ fontSize: '1.08rem' }}>
                 <BookOpen size={19} color="var(--vermilion)" />
-                <span>Drive Files to Revisit Based on Missed Items</span>
+                <span>Sources to Revisit Based on Missed Items</span>
               </h2>
               {weakFileIds.size === 0 ? (
                 <p style={{ color: 'var(--teal-dark)', fontWeight: 600 }}>

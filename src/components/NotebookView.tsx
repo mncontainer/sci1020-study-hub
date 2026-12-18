@@ -59,10 +59,10 @@ export function NotebookView({
       <aside className="file-index-sidebar" aria-label="Course Files Index">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.75rem', fontWeight: 700, color: 'var(--ink-secondary)' }}>
-            DRIVE FOLDER (13 FILES)
+            TIER 2 · LECTURE BACKUP
           </span>
           <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--teal)' }}>
-            {masteredFiles.length}/13 done
+            {masteredFiles.length}/{ALL_FILES.length} done
           </span>
         </div>
 
@@ -114,7 +114,7 @@ export function NotebookView({
         <header className="page-header">
           <div>
             <span className={`eyebrow-code ${activeFile.accentColor === 'cobalt' ? '' : activeFile.accentColor}`}>
-              FILE {String(activeFile.order).padStart(2, '0')} OF 13 · {activeFile.unitLabel}
+              FILE {String(activeFile.order).padStart(2, '0')} OF {ALL_FILES.length} · {activeFile.unitLabel}
             </span>
             <h1 className="page-title">
               {activeFile.code}: {activeFile.shortTitle}
