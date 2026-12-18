@@ -1,11 +1,33 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, RotateCw, Shuffle, Sparkles } from 'lucide-react';
-import { ALL_FLASHCARDS, LECTURE_ONLY_FILES, SOURCE_BY_ID as FILE_BY_ID } from '../data';
+import { ALL_FLASHCARDS, SOURCE_BY_ID as FILE_BY_ID } from '../data';
 import { CORE_SOURCES } from '../data/examCore';
+import { SOURCE_TO_Q, TIER3_IDS } from '../data/questionGuides';
+import type { QId } from '../data/questionGuides';
+
+type QFilter = 'ALL' | QId;
 
 const CORE_IDS = new Set(CORE_SOURCES.map((s) => s.id));
-const inScope = (filter: string, fileId: string) =>
-  filter === 'ALL' || (filter === 'CORE' ? CORE_IDS.has(fileId) : fileId === filter);
+const Q_CHIPS: { id: QFilter; label: string }[] = [
+  { id: 'ALL', label: 'All' },
+  { id: 'Q1', label: 'Q1 · Validity & Methods' },
+  { id: 'Q2', label: 'Q2 · Case Studies' },
+  { id: 'Q3', label: 'Q3 · Central Tendency' },
+  { id: 'Q4', label: 'Q4 · Document Study' },
+];
+const Q_IDS = new Set<string>(['Q1', 'Q2', 'Q3', 'Q4']);
+
+const tierRank = (fileId: string) => (CORE_IDS.has(fileId) ? 0 : TIER3_IDS.has(fileId) ? 2 : 1);
+/** Tier 1 first, Tier 3 (other professor's biomedical section) last. */
+const ORDERED_CARDS = [...ALL_FLASHCARDS].sort((a, b) => tierRank(a.fileId) - tierRank(b.fileId));
+
+const inQ = (q: QFilter, fileId: string) => q === 'ALL' || SOURCE_TO_Q[fileId] === q;
+
+function parseInitial(initial: string): { q: QFilter; source: string } {
+  if (Q_IDS.has(initial)) return { q: initial as QId, source: 'ANY' };
+  if (!initial || initial === 'CORE' || initial === 'ALL') return { q: 'ALL', source: 'ANY' };
+  return { q: 'ALL', source: initial };
+}
 
 interface FlashcardsViewProps {
   initialFileFilter: string;
@@ -18,15 +40,28 @@ export function FlashcardsView({
   flashcardStatus,
   onMarkCard,
 }: FlashcardsViewProps) {
-  const [fileFilter, setFileFilter] = useState<string>(initialFileFilter || 'CORE');
+  const initial = parseInitial(initialFileFilter);
+  const [qFilter, setQFilter] = useState<QFilter>(initial.q);
+  const [fileFilter, setFileFilter] = useState<string>(initial.source);
   const [statusFilter, setStatusFilter] = useState<'all' | 'review' | 'mastered'>('all');
   const [shuffleSeed, setShuffleSeed] = useState<number>(0);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isFlipped, setIsFlipped] = useState<boolean>(false);
 
+  const inScope = (fileId: string) => inQ(qFilter, fileId) && (fileFilter === 'ANY' || fileId === fileFilter);
+
+  /** Sources that have cards inside the current Q filter (for the secondary dropdown). */
+  const sourceOptions = useMemo(() => {
+    const ids: string[] = [];
+    ORDERED_CARDS.forEach((c) => {
+      if (inQ(qFilter, c.fileId) && !ids.includes(c.fileId)) ids.push(c.fileId);
+    });
+    return ids;
+  }, [qFilter]);
+
   const deck = useMemo(() => {
-    let cards = ALL_FLASHCARDS.filter((c) => {
-      if (!inScope(fileFilter, c.fileId)) return false;
+    let cards = ORDERED_CARDS.filter((c) => {
+      if (!inQ(qFilter, c.fileId) || (fileFilter !== 'ANY' && c.fileId !== fileFilter)) return false;
       const st = flashcardStatus[c.id];
       if (statusFilter === 'mastered') return st === 'mastered';
       if (statusFilter === 'review') return st !== 'mastered';
@@ -41,7 +76,7 @@ export function FlashcardsView({
       }
     }
     return cards;
-  }, [fileFilter, statusFilter, shuffleSeed, flashcardStatus]);
+  }, [qFilter, fileFilter, statusFilter, shuffleSeed, flashcardStatus]);
 
   const safeIndex = deck.length === 0 ? 0 : Math.min(currentIndex, deck.length - 1);
   const activeCard = deck[safeIndex];
@@ -74,19 +109,18 @@ export function FlashcardsView({
     }
   };
 
-  const masteredInScope = ALL_FLASHCARDS.filter(
-    (c) => inScope(fileFilter, c.fileId) && flashcardStatus[c.id] === 'mastered'
-  ).length;
-  const totalInScope = ALL_FLASHCARDS.filter((c) => inScope(fileFilter, c.fileId)).length;
+  const masteredInScope = ALL_FLASHCARDS.filter((c) => inScope(c.fileId) && flashcardStatus[c.id] === 'mastered').length;
+  const totalInScope = ALL_FLASHCARDS.filter((c) => inScope(c.fileId)).length;
+  const qCount = (q: QFilter) => ALL_FLASHCARDS.filter((c) => inQ(q, c.fileId)).length;
 
   return (
     <div>
       <header className="page-header">
         <div>
-          <span className="eyebrow-code amber">ACTIVE RECALL · {ALL_FLASHCARDS.length} CARDS · TIER 1 FIRST</span>
+          <span className="eyebrow-code amber">ACTIVE RECALL · {ALL_FLASHCARDS.length} CARDS · FILTER BY EXAM QUESTION</span>
           <h1 className="page-title">Flashcard Study Deck</h1>
           <p className="page-subtitle">
-            Starts with the Tier 1 core deck. Click the card (or press{' '}
+            Pick Q1, Q2, Q3, Q4 or All. Tier 1 cards come first. Click the card (or press{' '}
             <code>Space</code>) to flip, and use <code>←</code> / <code>→</code> to browse.
           </p>
         </div>
@@ -94,6 +128,7 @@ export function FlashcardsView({
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', alignItems: 'center' }}>
           <select
             id="flashcard-file-select"
+            aria-label="Filter by source"
             value={fileFilter}
             onChange={(e) => {
               setFileFilter(e.target.value);
@@ -101,26 +136,18 @@ export function FlashcardsView({
               setIsFlipped(false);
             }}
             className="sidebar-search"
-            style={{ width: 'auto', marginBottom: 0, fontWeight: 600 }}
+            style={{ width: 'auto', maxWidth: '100%', marginBottom: 0, fontWeight: 600 }}
           >
-            <optgroup label="Tier 1 — Core">
-              <option value="CORE">All Tier 1 Core Cards</option>
-              {CORE_SOURCES.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.code} — {s.shortTitle}
+            <option value="ANY">Every source in {qFilter === 'ALL' ? 'All' : qFilter}</option>
+            {sourceOptions.map((id) => {
+              const src = FILE_BY_ID[id];
+              const tier = tierRank(id) === 0 ? 'Tier 1' : tierRank(id) === 2 ? 'Tier 3' : 'Tier 2';
+              return (
+                <option key={id} value={id}>
+                  {tier} · {src?.code ?? id} — {src?.shortTitle ?? id}
                 </option>
-              ))}
-            </optgroup>
-            <optgroup label="Everything">
-              <option value="ALL">All Cards ({ALL_FLASHCARDS.length})</option>
-            </optgroup>
-            <optgroup label="Tier 2 — Lecture Slides">
-              {LECTURE_ONLY_FILES.map((file) => (
-                <option key={file.id} value={file.id}>
-                  {file.code} — {file.shortTitle}
-                </option>
-              ))}
-            </optgroup>
+              );
+            })}
           </select>
 
           <button
@@ -138,6 +165,26 @@ export function FlashcardsView({
           </button>
         </div>
       </header>
+
+      <div className="filter-bar q-filter" role="tablist" aria-label="Filter by exam question" style={{ marginBottom: '12px' }}>
+        {Q_CHIPS.map((chip) => (
+          <button
+            key={chip.id}
+            type="button"
+            role="tab"
+            aria-selected={qFilter === chip.id}
+            className={`chip ${qFilter === chip.id ? 'active' : ''}`}
+            onClick={() => {
+              setQFilter(chip.id);
+              setFileFilter('ANY');
+              setCurrentIndex(0);
+              setIsFlipped(false);
+            }}
+          >
+            {chip.label} <span className="chip-count">{qCount(chip.id)}</span>
+          </button>
+        ))}
+      </div>
 
       {/* Filter Chips & Mastery Counter */}
       <div
@@ -194,7 +241,7 @@ export function FlashcardsView({
               <div className="flashcard-face front">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <span className="eyebrow-code" style={{ marginBottom: 0 }}>
-                    {activeFile?.code} · QUESTION
+                    {activeFile?.code} · {SOURCE_TO_Q[activeCard.fileId] ?? (TIER3_IDS.has(activeCard.fileId) ? 'TIER 3' : 'GENERAL')}
                   </span>
                   <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
                     Card {safeIndex + 1} of {deck.length}
@@ -286,7 +333,7 @@ export function FlashcardsView({
           <Sparkles size={28} color="var(--teal)" style={{ marginBottom: '8px' }} />
           <h3 style={{ marginBottom: '6px' }}>Every card in this filter is sorted!</h3>
           <p style={{ color: 'var(--ink-secondary)', fontSize: '0.92rem', marginBottom: '14px' }}>
-            Switch back to "All Cards" or choose another lecture file to keep practicing.
+            Switch back to "All Cards" or pick another question filter to keep practicing.
           </p>
           <button type="button" className="btn btn-primary" onClick={() => setStatusFilter('all')}>
             Show All Cards in Scope

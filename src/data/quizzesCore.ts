@@ -1,5 +1,4 @@
-import type { Flashcard, QuizQuestion, SampleExam } from '../types/study';
-import { QUIZZES_UNIT_3 } from './quizzesUnit3';
+import type { Flashcard, QuizQuestion } from '../types/study';
 
 /* ------------------------------------------------------------------ */
 /* Tier 1 question bank                                                 */
@@ -484,50 +483,3 @@ export const FLASHCARDS_CORE: Flashcard[] = [
   { id: 'fc-core-15', fileId: 'parking-case', unit: 'methodology', front: 'Parking Debate: key numbers?', back: 'Observed: 39.03 s waited-on vs 32.15 s not.\nExperiment: high 42.75 · low 30.80 · none 26.45 s; car status no effect.\nSurvey: own low 1.87 vs high 4.88.' },
   { id: 'fc-core-16', fileId: 'parking-case', unit: 'methodology', front: 'Why was Part IV an experiment?', back: 'Researchers manipulated the IV (intrusion level + car status) with their own car, then measured departure time.' },
 ];
-
-/* ------------------------------------------------------------------ */
-/* Tier 1 "Core Final" — sample exam built only from Tier 1 sources      */
-/* ------------------------------------------------------------------ */
-
-const STATS_QUIZ_QS = QUIZZES_UNIT_3.filter((q) => q.fileId === 'stats-quiz');
-
-const pick = (ids: string[]) => {
-  const all = [...QUIZZES_CORE, ...STATS_QUIZ_QS];
-  return ids.map((id) => {
-    const q = all.find((x) => x.id === id);
-    if (!q) throw new Error(`Missing core question ${id}`);
-    return q;
-  });
-};
-
-export const CORE_FINAL: SampleExam = {
-  id: 'exam-core-tier1',
-  title: 'Core Final — Tier 1 Sources Only',
-  subtitle: 'The 4 email areas, nothing else',
-  recommendedMinutes: 35,
-  focusBadge: 'START HERE',
-  description:
-    'Built only from the exam email, the corrected Stats Quiz, the Validity Assignment feedback, the Parking Debate case, and Dr. Fady’s Research Methods handout.',
-  questions: pick([
-    'core-val-1',
-    'core-met-1',
-    'core-park-1',
-    'q-rev-1',
-    'core-val-2',
-    'core-met-2',
-    'core-park-4',
-    'q-rev-3',
-    'core-val-3',
-    'core-met-4',
-    'core-park-6',
-    'q-rev-4',
-    'core-val-4',
-    'core-met-6',
-    'core-park-7',
-    'q-rev-5',
-    'core-val-5',
-    'core-met-7',
-    'core-park-8',
-    'q-rev-2',
-  ]),
-};

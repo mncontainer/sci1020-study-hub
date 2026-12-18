@@ -83,16 +83,6 @@ export interface QuizQuestion {
   professorNote?: string;
 }
 
-export interface SampleExam {
-  id: string;
-  title: string;
-  subtitle: string;
-  recommendedMinutes: number;
-  focusBadge: string;
-  description: string;
-  questions: QuizQuestion[];
-}
-
 export interface StudyProgress {
   masteredFiles: string[];
   flashcardStatus: Record<string, 'mastered' | 'review'>;

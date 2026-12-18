@@ -6,8 +6,9 @@ export function RatingPill({ rating }: { rating: Rating }) {
   return <span className={`rating-pill ${rating.toLowerCase()}`}>{rating}</span>;
 }
 
-export function TierBadge({ tier }: { tier: 1 | 2 }) {
-  return <span className={`tier-badge ${tier === 2 ? 't2' : ''}`}>Tier {tier}</span>;
+export function TierBadge({ tier }: { tier: 1 | 2 | 3 }) {
+  const cls = tier === 2 ? 't2' : tier === 3 ? 't3' : '';
+  return <span className={`tier-badge ${cls}`}>Tier {tier}</span>;
 }
 
 export function SourceLine({ ids }: { ids: string[] }) {

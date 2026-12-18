@@ -2,7 +2,7 @@ import { ClipboardCheck, HelpCircle, Layers } from 'lucide-react';
 import type { StudyProgress } from '../types/study';
 import { QuizView } from './QuizView';
 import { FlashcardsView } from './FlashcardsView';
-import { ExamSimulatorView } from './ExamSimulatorView';
+import { SampleFinalsView } from './finals/SampleFinalsView';
 
 export type PracticeMode = 'quiz' | 'flashcards' | 'exams';
 
@@ -15,7 +15,7 @@ interface PracticeViewProps {
   progress: StudyProgress;
   onRecordAnswer: (questionId: string, isCorrect: boolean) => void;
   onMarkCard: (cardId: string, status: 'mastered' | 'review') => void;
-  onFinishExam: (examId: string, score: number, total: number, missedIds: string[]) => void;
+  onFinishExam: (examId: string, score: number, total: number) => void;
   onOpenSource: (sourceId: string) => void;
 }
 
@@ -34,9 +34,9 @@ export default function PracticeView({
   return (
     <div>
       <div className="segmented" role="tablist" aria-label="Practice tools" style={{ marginBottom: '20px' }}>
-        <button type="button" role="tab" aria-selected={mode === 'quiz'} className={mode === 'quiz' ? 'active' : ''} onClick={() => onModeChange('quiz')}>
-          <HelpCircle size={15} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
-          Quiz Lab
+        <button type="button" role="tab" aria-selected={mode === 'exams'} className={mode === 'exams' ? 'active' : ''} onClick={() => onModeChange('exams')}>
+          <ClipboardCheck size={15} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
+          Sample Finals A & B
         </button>
         <button
           type="button"
@@ -48,20 +48,14 @@ export default function PracticeView({
           <Layers size={15} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
           Flashcards
         </button>
-        <button type="button" role="tab" aria-selected={mode === 'exams'} className={mode === 'exams' ? 'active' : ''} onClick={() => onModeChange('exams')}>
-          <ClipboardCheck size={15} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
-          Sample Finals
+        <button type="button" role="tab" aria-selected={mode === 'quiz'} className={mode === 'quiz' ? 'active' : ''} onClick={() => onModeChange('quiz')}>
+          <HelpCircle size={15} style={{ verticalAlign: '-2px', marginRight: '6px' }} />
+          Quick-Check Quiz
         </button>
       </div>
 
-      {mode === 'quiz' ? (
-        <QuizView
-          key={quizTarget}
-          initialTarget={quizTarget}
-          missedQuestionIds={progress.missedQuestionIds}
-          onRecordAnswer={onRecordAnswer}
-          onOpenFileNotes={onOpenSource}
-        />
+      {mode === 'exams' ? (
+        <SampleFinalsView key={examToLaunch ?? 'lobby'} initialExamId={examToLaunch} onFinish={onFinishExam} />
       ) : null}
 
       {mode === 'flashcards' ? (
@@ -73,12 +67,12 @@ export default function PracticeView({
         />
       ) : null}
 
-      {mode === 'exams' ? (
-        <ExamSimulatorView
-          key={examToLaunch ?? 'lobby'}
-          initialExamId={examToLaunch}
-          completedExams={progress.completedExams}
-          onFinishExam={onFinishExam}
+      {mode === 'quiz' ? (
+        <QuizView
+          key={quizTarget}
+          initialTarget={quizTarget}
+          missedQuestionIds={progress.missedQuestionIds}
+          onRecordAnswer={onRecordAnswer}
           onOpenFileNotes={onOpenSource}
         />
       ) : null}

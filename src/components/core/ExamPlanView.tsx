@@ -1,16 +1,18 @@
-import { ArrowRight, CheckCircle2, Circle, ClipboardCheck, Mail, RotateCcw } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, ClipboardCheck, Compass, Mail, RotateCcw } from 'lucide-react';
 import { CORE_SOURCES, EXAM_AREAS, EXAM_EMAIL_META } from '../../data/examCore';
 import type { CoreTab } from '../../data/examCore';
 import { PointSaversPanel, TierBadge } from './Shared';
+import type { QId } from '../../data/questionGuides';
 
 interface ExamPlanViewProps {
   checklist: string[];
   reviewed: string[];
-  coreFinalScore?: { score: number; total: number };
+  finalsDone: { a?: { score: number; total: number }; b?: { score: number; total: number } };
   onToggleChecklist: (id: string) => void;
   onToggleReviewed: (id: string) => void;
   onGo: (tab: CoreTab) => void;
-  onStartCoreFinal: () => void;
+  onStartFinal: (examId: 'final-a' | 'final-b') => void;
+  onOpenGuide: (q: QId) => void;
   onOpenLectures: () => void;
   onResetProgress: () => void;
 }
@@ -25,11 +27,12 @@ const STUDY_ORDER: { id: CoreTab; label: string; detail: string }[] = [
 export function ExamPlanView({
   checklist,
   reviewed,
-  coreFinalScore,
+  finalsDone,
   onToggleChecklist,
   onToggleReviewed,
   onGo,
-  onStartCoreFinal,
+  onStartFinal,
+  onOpenGuide,
   onOpenLectures,
   onResetProgress,
 }: ExamPlanViewProps) {
@@ -42,16 +45,19 @@ export function ExamPlanView({
             Study <span className="hl-amber">exactly</span> what’s on the final.
           </h1>
           <p className="page-subtitle">
-            Built around Prof. Youssef’s 15 Dec email. The 5 Tier 1 files come first; lecture slides are backup only.
+            Built around Prof. Youssef’s 15 Dec email. The 5 Tier 1 files come first; lecture slides are short supporting callouts.
+            Then sit the two written Sample Finals under a 120-minute timer.
           </p>
         </div>
         <div className="row-wrap">
-          <button type="button" className="btn btn-primary" onClick={() => onGo('validity')}>
-            Start with Validity <ArrowRight size={16} />
+          <button type="button" className="btn btn-primary" onClick={() => onOpenGuide('Q1')}>
+            <Compass size={16} /> Q1–Q4 Guides
           </button>
-          <button type="button" className="btn btn-amber" onClick={onStartCoreFinal}>
-            <ClipboardCheck size={16} /> Core Final
-            {coreFinalScore ? ` · ${coreFinalScore.score}/${coreFinalScore.total}` : ''}
+          <button type="button" className="btn btn-amber" onClick={() => onStartFinal('final-a')}>
+            <ClipboardCheck size={16} /> Sample Final A
+          </button>
+          <button type="button" className="btn" onClick={() => onStartFinal('final-b')}>
+            <ClipboardCheck size={16} /> Sample Final B
           </button>
         </div>
       </header>
@@ -97,9 +103,14 @@ export function ExamPlanView({
                   <li key={m}>{m}</li>
                 ))}
               </ul>
-              <button type="button" className="btn btn-sm" onClick={() => onGo(a.tab)}>
-                Open section <ArrowRight size={14} />
-              </button>
+              <div className="row-wrap">
+                <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpenGuide(`Q${a.number}` as QId)}>
+                  Q{a.number} guide <ArrowRight size={14} />
+                </button>
+                <button type="button" className="btn btn-sm" onClick={() => onGo(a.tab)}>
+                  Open section
+                </button>
+              </div>
             </article>
           ))}
         </div>
@@ -144,18 +155,25 @@ export function ExamPlanView({
                   </div>
                 );
               })}
-              <div className={`study-step ${coreFinalScore ? 'done' : ''}`}>
-                {coreFinalScore ? <CheckCircle2 size={20} color="var(--teal)" /> : <Circle size={20} color="var(--rule-strong)" />}
-                <span className="grow">
-                  <strong>5. Core Final (20 Qs)</strong>
-                  <span className="muted-mono" style={{ display: 'block' }}>
-                    Tier 1 questions only{coreFinalScore ? ` · last ${coreFinalScore.score}/${coreFinalScore.total}` : ''}
-                  </span>
-                </span>
-                <button type="button" className="btn btn-sm btn-amber" onClick={onStartCoreFinal}>
-                  Take
-                </button>
-              </div>
+              {(['a', 'b'] as const).map((k, i) => {
+                const done = finalsDone[k];
+                return (
+                  <div key={k} className={`study-step ${done ? 'done' : ''}`}>
+                    {done ? <CheckCircle2 size={20} color="var(--teal)" /> : <Circle size={20} color="var(--rule-strong)" />}
+                    <span className="grow">
+                      <strong>
+                        {5 + i}. Sample Final {k.toUpperCase()} (written, 120 min)
+                      </strong>
+                      <span className="muted-mono" style={{ display: 'block' }}>
+                        4 questions · 40 pts · export .md for AI grading{done ? ` · ${done.score}/${done.total} parts answered` : ''}
+                      </span>
+                    </span>
+                    <button type="button" className="btn btn-sm btn-amber" onClick={() => onStartFinal(`final-${k}`)}>
+                      {done ? 'Review' : 'Take'}
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
 
@@ -180,9 +198,19 @@ export function ExamPlanView({
               <div className="row-wrap" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', marginTop: '4px' }}>
                 <TierBadge tier={2} />
                 <span style={{ fontSize: '0.86rem' }}>
-                  <strong>Lecture slides (Weeks 2–13)</strong>
+                  <strong>Supporting insights only</strong>
                   <span className="muted-mono" style={{ display: 'block' }}>
-                    Backup reference only — use when a Tier 1 point needs more context.
+                    Week 8 Validity · Lecture 10 Methods · Week 10 Central Tendency · Week 10 Error bars &amp; p · Week 12 Visual data ·
+                    Lectures 2, 4, 6, 7, 9 (Q4 checklists) · Outlining Workshop (Q4). Shown as short expandable callouts in the Q guides.
+                  </span>
+                </span>
+              </div>
+              <div className="row-wrap" style={{ flexWrap: 'nowrap', alignItems: 'flex-start', marginTop: '4px' }}>
+                <TierBadge tier={3} />
+                <span style={{ fontSize: '0.86rem' }}>
+                  <strong>De-emphasized</strong>
+                  <span className="muted-mono" style={{ display: 'block' }}>
+                    Week 9 Bioethics · Week 13 Brain Health: another professor’s biomedical section, not guaranteed in-class case studies.
                   </span>
                 </span>
               </div>

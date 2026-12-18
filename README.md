@@ -21,16 +21,19 @@ An exam-first study hub built around Prof. Youssef Abdel Aziz's 15 Dec email lis
 | 4 | `Case Study - The Great Parking Debate.pdf` | **Parking Case**: Observation → Experiment → Survey chain with all data |
 | 5 | `Research Methods - Dr. Fady Michel.pdf` | **Methods**: 5 methods, causation boundary, nicotine setups, correlation degrees |
 
-**Tier 2: lecture slides (backup).** Kept in **Lecture Backup**, plus the older lecture quiz banks, flashcards and long sample finals under **Practice**.
+**Tier 2: supporting lecture insights (brief expandable callouts in Q1–Q4 Guides) + Outlining Workshop (`Outlining Workshop - Engy Mito.pptx` under Q4).**
+
+**Tier 3: de-emphasized.** `Week 9_Bioethics_FALL 2026 FINAL.pdf` and `Week 13.pdf` (Brain Health) come from another professor's biomedical section and are kept only in **Lecture Backup**.
 
 ## Sections
 
 - **Exam Plan**: the email, must-know bullets per area, deductions checklist, study order, readiness meter.
+- **Q1–Q4 Guides**: each exam area structured as **What You Must Know → How It Could Come → Step-by-Step Solved Example → Related Lectures** (with Tier 2 callouts and Q4 Outlining).
 - **Validity Lab**: 4-type framework, all 4 exercises (submitted answer → deduction → full-marks answer), self-test mode, deduction summary.
 - **Methods**: lean method cards (2–3 pros/cons each), nicotine setups ranked, interactive correlation explorer.
 - **Parking Case**: interactive 3-stage chain, result bars, the case's own questions, other in-class cases.
 - **Stats**: corrected key, the official 5-question quiz, histogram rules, mean-vs-median outlier demo.
-- **Practice**: Quiz Lab (defaults to the Tier 1 set), Flashcards (Tier 1 deck first), Sample Finals (the 20-question **Core Final** first).
+- **Practice**: **Sample Finals A & B** (4 multi-part written-heavy questions, 120-min timer, inline SVG charts, auto-save, `.md` AI grading packet export), **Flashcards** (filterable by Q1–Q4 or All), and **Quick-Check Quiz**.
 
 Progress is saved in the browser via `localStorage`; no login needed.
 

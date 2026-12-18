@@ -121,8 +121,8 @@ export const EXAM_AREAS: ExamArea[] = [
     tab: 'validity',
     sources: ['validity-assign', 'parking-case'],
     mustKnow: [
-      'Expect a short study write-up like the 4 Validity Assignment exercises: evaluate it the same way.',
-      'Use the professor’s deduction checklist below on every validity paragraph.',
+      'Expect a short study write-up or passage: outline its thesis and topic sentences (reverse outline), annotate claims vs. evidence, and spot hidden assumptions or fallacies.',
+      'Evaluate any study write-up like the 4 Validity Assignment exercises using the professor’s deduction checklist below.',
       'Read graphs and tables in the document: does the data actually support the claim? (e.g., jewelweed graph contradicts the conclusion).',
     ],
   },

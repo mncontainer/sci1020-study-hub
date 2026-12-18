@@ -5,10 +5,10 @@ import { ALL_FLASHCARDS as LECTURE_FLASHCARDS } from './flashcards';
 import { QUIZZES_UNIT_1 } from './quizzesUnit1';
 import { QUIZZES_UNIT_2 } from './quizzesUnit2';
 import { QUIZZES_UNIT_3 } from './quizzesUnit3';
-import { SAMPLE_EXAMS as LECTURE_SAMPLE_EXAMS } from './sampleExams';
-import { CORE_FINAL, FLASHCARDS_CORE, QUIZZES_CORE } from './quizzesCore';
+import { FLASHCARDS_CORE, QUIZZES_CORE } from './quizzesCore';
 import { CORE_SOURCES } from './examCore';
-import type { CourseFile, Flashcard, QuizQuestion, SampleExam } from '../types/study';
+import { FLASHCARDS_GUIDES, OUTLINING_SOURCE } from './questionGuides';
+import type { CourseFile, Flashcard, QuizQuestion } from '../types/study';
 
 /** Lecture slide decks (Tier 2 — backup reference). */
 export const ALL_FILES: CourseFile[] = [
@@ -32,6 +32,7 @@ export interface SourceLabel {
 export const SOURCE_BY_ID: Record<string, SourceLabel> = {
   ...Object.fromEntries(ALL_FILES.map((f) => [f.id, { id: f.id, code: f.code, shortTitle: f.shortTitle, core: false }])),
   ...Object.fromEntries(CORE_SOURCES.map((s) => [s.id, { id: s.id, code: s.code, shortTitle: s.shortTitle, core: true }])),
+  [OUTLINING_SOURCE.id]: { id: OUTLINING_SOURCE.id, code: OUTLINING_SOURCE.code, shortTitle: OUTLINING_SOURCE.shortTitle, core: false },
 };
 
 /** Tier 1 sources that have their own question bank, in priority order. */
@@ -51,6 +52,4 @@ export const CORE_QUIZ_QUESTIONS: QuizQuestion[] = [
   ...QUIZZES_UNIT_3.filter((q) => q.fileId === 'stats-quiz'),
 ];
 
-export const ALL_FLASHCARDS: Flashcard[] = [...FLASHCARDS_CORE, ...LECTURE_FLASHCARDS];
-
-export const SAMPLE_EXAMS: SampleExam[] = [CORE_FINAL, ...LECTURE_SAMPLE_EXAMS];
+export const ALL_FLASHCARDS: Flashcard[] = [...FLASHCARDS_CORE, ...FLASHCARDS_GUIDES, ...LECTURE_FLASHCARDS];

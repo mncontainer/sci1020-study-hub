@@ -1,11 +1,13 @@
 import { Component, Suspense, lazy, useEffect, useState } from 'react';
 import type { ComponentType, ReactNode } from 'react';
-import { BookOpen, Calculator, Car, ClipboardList, Dumbbell, FlaskConical, ShieldCheck } from 'lucide-react';
+import { BookOpen, Calculator, Car, ClipboardList, Compass, Dumbbell, FlaskConical, ShieldCheck } from 'lucide-react';
 import type { StudyProgress } from './types/study';
 import { CORE_SOURCE_BY_ID, POINT_SAVERS } from './data/examCore';
 import type { CoreTab } from './data/examCore';
 import { ExamPlanView } from './components/core/ExamPlanView';
 import type { PracticeMode } from './components/PracticeView';
+import { QuestionGuidesView } from './components/core/QuestionGuidesView';
+import type { QId } from './data/questionGuides';
 
 import { ValidityLabView } from './components/core/ValidityLabView';
 import { MethodsView } from './components/core/MethodsView';
@@ -68,10 +70,11 @@ class SectionErrorBoundary extends Component<{ children: ReactNode; resetKey: st
   }
 }
 
-type ActiveTab = CoreTab | 'practice' | 'lectures';
+type ActiveTab = CoreTab | 'guides' | 'practice' | 'lectures';
 
 const STORAGE_KEY = 'sci1020_fall2026_study_progress_v1';
-const CORE_FINAL_ID = 'exam-core-tier1';
+const FINAL_IDS = ['final-a', 'final-b'] as const;
+type FinalId = (typeof FINAL_IDS)[number];
 const REVIEWABLE: CoreTab[] = ['validity', 'methods', 'cases', 'stats'];
 
 const INITIAL_PROGRESS: StudyProgress = {
@@ -107,6 +110,7 @@ function loadProgress(): StudyProgress {
 
 const TABS: { id: ActiveTab; label: string; icon: typeof BookOpen }[] = [
   { id: 'plan', label: 'Exam Plan', icon: ClipboardList },
+  { id: 'guides', label: 'Q1–Q4 Guides', icon: Compass },
   { id: 'validity', label: 'Validity Lab', icon: ShieldCheck },
   { id: 'methods', label: 'Methods', icon: FlaskConical },
   { id: 'cases', label: 'Parking Case', icon: Car },
@@ -118,9 +122,10 @@ const TABS: { id: ActiveTab; label: string; icon: typeof BookOpen }[] = [
 export function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('plan');
   const [selectedFileId, setSelectedFileId] = useState<string>('wk-8');
-  const [practiceMode, setPracticeMode] = useState<PracticeMode>('quiz');
+  const [practiceMode, setPracticeMode] = useState<PracticeMode>('exams');
   const [quizTarget, setQuizTarget] = useState<string>('CORE_ALL');
-  const [flashcardFilter, setFlashcardFilter] = useState<string>('CORE');
+  const [flashcardFilter, setFlashcardFilter] = useState<string>('ALL');
+  const [guideQ, setGuideQ] = useState<QId>('Q1');
   const [examToLaunch, setExamToLaunch] = useState<string | null>(null);
   const [progress, setProgress] = useState<StudyProgress>(() => loadProgress());
 
@@ -155,9 +160,21 @@ export function App() {
     go('practice');
   };
 
-  const startCoreFinal = () => {
-    setExamToLaunch(CORE_FINAL_ID);
+  const startFinal = (examId: FinalId) => {
+    setExamToLaunch(examId);
     setPracticeMode('exams');
+    go('practice');
+  };
+
+  const openGuide = (q: QId) => {
+    setGuideQ(q);
+    go('guides');
+  };
+
+  const openFlashcards = (filter: string) => {
+    setFlashcardFilter(filter);
+    setExamToLaunch(null);
+    setPracticeMode('flashcards');
     go('practice');
   };
 
@@ -198,12 +215,12 @@ export function App() {
     }
   };
 
-  // Readiness = 4 core sections reviewed + 4 deduction rules memorized + Core Final taken.
+  // Readiness = 4 core sections reviewed + 4 deduction rules memorized + Sample Finals A & B finished.
   const readinessItems =
     REVIEWABLE.filter((t) => progress.coreReviewed.includes(t)).length +
     POINT_SAVERS.filter((p) => progress.coreChecklist.includes(p.id)).length +
-    (progress.completedExams[CORE_FINAL_ID] ? 1 : 0);
-  const readinessTotal = REVIEWABLE.length + POINT_SAVERS.length + 1;
+    FINAL_IDS.filter((id) => progress.completedExams[id]).length;
+  const readinessTotal = REVIEWABLE.length + POINT_SAVERS.length + FINAL_IDS.length;
   const overallPercent = Math.round((readinessItems / readinessTotal) * 100);
 
   const isReviewed = (t: CoreTab) => progress.coreReviewed.includes(t);
@@ -215,11 +232,11 @@ export function App() {
           <span className="brand-stamp">SCI 1020</span>
           <div className="brand-titles">
             <span className="brand-name">Scientific Thinking — Final Exam Notebook</span>
-            <span className="brand-sub">Fall 2026 · AUC · Built from the 15 Dec exam email + Tier 1 sources</span>
+            <span className="brand-sub">Fall 2026 · AUC · Built from the 15 Dec exam email · Tier 1 first, Tier 2 as callouts</span>
           </div>
         </div>
 
-        <div className="progress-meter-pill" aria-label="Exam readiness meter" title="Sections reviewed + deduction rules + Core Final">
+        <div className="progress-meter-pill" aria-label="Exam readiness meter" title="Sections reviewed + deduction rules + Sample Finals A & B">
           <span>Ready {overallPercent}%</span>
           <div className="mini-progress-track">
             <div className="mini-progress-fill" style={{ width: `${overallPercent}%` }} />
@@ -258,13 +275,24 @@ export function App() {
           <ExamPlanView
             checklist={progress.coreChecklist}
             reviewed={progress.coreReviewed}
-            coreFinalScore={progress.completedExams[CORE_FINAL_ID]}
+            finalsDone={{ a: progress.completedExams['final-a'], b: progress.completedExams['final-b'] }}
             onToggleChecklist={(id) => toggleIn('coreChecklist', id)}
             onToggleReviewed={(id) => toggleIn('coreReviewed', id)}
             onGo={go}
-            onStartCoreFinal={startCoreFinal}
+            onStartFinal={startFinal}
+            onOpenGuide={openGuide}
             onOpenLectures={() => go('lectures')}
             onResetProgress={handleResetProgress}
+          />
+        ) : null}
+
+        {activeTab === 'guides' ? (
+          <QuestionGuidesView
+            key={guideQ}
+            initialQ={guideQ}
+            onOpenSource={openSource}
+            onFlashcards={openFlashcards}
+            onStartFinal={startFinal}
           />
         ) : null}
 
@@ -331,11 +359,7 @@ export function App() {
               onSelectFile={setSelectedFileId}
               onToggleMastered={(id) => toggleIn('masteredFiles', id)}
               onQuizFile={(id) => drill(id)}
-              onFlashcardsFile={(id) => {
-                setFlashcardFilter(id);
-                setPracticeMode('flashcards');
-                go('practice');
-              }}
+              onFlashcardsFile={openFlashcards}
             />
           ) : null}
         </Suspense>
